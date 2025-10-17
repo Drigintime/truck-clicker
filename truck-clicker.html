@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>🚚 Truck Clicker</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: radial-gradient(ellipse at top, #3e6ad6 0%, #19243a 100%);
+      color: #fff;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      animation: bgmove 40s linear infinite;
+    }
+    @keyframes bgmove {
+      0% {background-position: 0% 0%;}
+      100% {background-position: 100% 0%;}
+    }
+    .container {
+      max-width: 700px;
+      margin: 60px auto;
+      background: rgba(30,40,60,0.94);
+      padding: 40px;
+      border-radius: 30px;
+      box-shadow: 0 0 40px #0a2255bb, 0 0 8px #fff2 inset;
+      border: 8px solid #2e384e;
+      position: relative;
+      overflow: hidden;
+    }
+    h1 {
+      text-align: center;
+      font-size: 3em;
+      margin-bottom: 16px;
+      letter-spacing: 2px;
+      color: #fff;
+      text-shadow: 0 0 36px #3e6ad6cc, 0 2px 8px #222c;
+      position: relative;
+      z-index: 2;
+    }
+    #truck-btn {
+      display: block;
+      margin: 40px auto 20px auto;
+      background: #3782f0;
+      border: 9px solid #333;
+      border-radius: 50%;
+      width: 180px;
+      height: 180px;
+      font-size: 2em;
+      color: white;
+      cursor: pointer;
+      box-shadow: 0 0 36px #3782f0bb, 0 0 0 12px #fff1 inset;
+      transition: transform 0.12s, box-shadow 0.12s;
+      position: relative;
+      overflow: hidden;
+      border-image: url('https://raw.githubusercontent.com/twitter/twemoji/master/assets/72x72/26fd.png') 20 round;
+      border-width: 15px;
+    }
+    #truck-btn:active, #truck-btn.truck-anim {
+      transform: scale(1.09) rotate(-7deg);
+      box-shadow: 0 0 80px #ffd90099, 0 0 50px #3782f0bb;
+      background: #3f9c41;
+      border-color: #ffd900;
+    }
+    #truck-emoji {
+      font-size: 3em;
+      pointer-events: none;
+      margin-top: 10px;
+      display: block;
+      text-align: center;
+      width: 100%;
+      text-shadow: 0 0 28px #fff, 0 0 14px #ffd900, 0 0 50px #3782f0;
+      transition: text-shadow 0.15s;
+      filter: drop-shadow(0 0 8px #fff8);
+      animation: truckidle 1.5s infinite ease-in-out;
+    }
+    @keyframes truckidle {
+      0% {transform: translateY(0);}
+      50% {transform: translateY(-5px);}
+      100% {transform: translateY(0);}
+    }
+    .stats {
+      text-align: center;
+      font-size: 1.4em;
+      margin-bottom: 32px;
+      position: relative;
+      z-index: 2;
+    }
+    .truck-count-anim {
+      animation: popcount 0.4s;
+    }
+    @keyframes popcount {
+      0% {color: #ffd900; font-size: 2em;}
+      100% {color: #fff; font-size: 1.4em;}
+    }
+    .powerups, .autoclickers, .boosts {
+      margin-bottom: 24px;
+    }
+    .shop-title {
+      font-size: 1.4em;
+      margin-bottom: 8px;
+      color: #ffd900;
+      text-shadow: 0 2px 8px #222c, 0 0 24px #ffd90099;
+      letter-spacing: 1px;
+    }
+    .shop-list {
+      list-style: none;
+      padding: 0;
+    }
+    .shop-list li {
+      background: linear-gradient(90deg,#2e3a54 65%, #ffd90013 100%);
+      margin-bottom: 8px;
+      padding: 10px 14px;
+      border-radius: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 0 10px #222b;
+      border: 2px solid #ffd90066;
+      font-size: 1.07em;
+      transition: box-shadow 0.2s, border 0.2s;
+    }
+    .shop-list li:hover {
+      border: 2px solid #ffd900;
+      box-shadow: 0 0 22px #ffd90055;
+    }
+    .shop-list button {
+      background: linear-gradient(90deg, #3782f0 60%, #ffd900 120%);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 18px;
+      font-size: 1em;
+      cursor: pointer;
+      transition: background 0.25s, box-shadow 0.25s, border 0.25s;
+      box-shadow: 0 0 8px #ffd90033;
+      font-weight: bold;
+    }
+    .shop-list button:disabled {
+      background: #555;
+      cursor: not-allowed;
+      box-shadow: none;
+      color: #ccc;
+    }
+    .shop-list button:not(:disabled):hover {
+      background: linear-gradient(90deg, #4c97ff 60%, #ffe066 120%);
+      box-shadow: 0 0 16px #ffd90077;
+      border: 2px solid #ffd900;
+    }
+    .shop-list span {
+      font-size: 1.1em;
+    }
+    .prestige {
+      text-align: center;
+      margin-top: 36px;
+      position: relative;
+    }
+    .prestige button {
+      background: linear-gradient(90deg,#ffd900 70%,#fff 120%);
+      color: #2e384e;
+      border: none;
+      border-radius: 14px;
+      font-size: 1.3em;
+      padding: 15px 38px;
+      cursor: pointer;
+      margin-top: 14px;
+      font-weight: bold;
+      box-shadow: 0 0 24px #ffd90088, 0 2px 12px #fff4;
+      position: relative;
+      z-index: 2;
+      letter-spacing: 1px;
+      transition: box-shadow 0.15s;
+    }
+    .prestige button:disabled {
+      background: #555;
+      cursor: not-allowed;
+      color: #eee;
+      box-shadow: none;
+    }
+    .prestige button:not(:disabled):hover {
+      box-shadow: 0 0 60px #ffd900cc;
+    }
+    .prestige-info {
+      color: #ffd900;
+      margin-top: 8px;
+      font-size: 1.18em;
+      letter-spacing: 1px;
+      text-shadow: 0 0 10px #ffd90066;
+      position: relative;
+      z-index: 2;
+    }
+    .sparkle {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      pointer-events: none;
+      z-index: 3;
+      animation: sparkle 1.3s linear infinite;
+    }
+    @keyframes sparkle {
+      0% {opacity:1;transform:scale(1);}
+      80% {opacity:0.3;transform:scale(1.7);}
+      100% {opacity:0;}
+    }
+    .footer {
+      text-align: center;
+      margin-top: 48px;
+      font-size: 1.1em;
+      color: #ffd900;
+      text-shadow: 0 0 15px #ffd90044;
+      letter-spacing: 1px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🚚 Truck Clicker</h1>
+    <div class="stats">
+      <div>Trucks: <span id="trucks">0</span></div>
+      <div>Trucks/click: <span id="trucksPerClick">1</span></div>
+      <div>Trucks/sec: <span id="trucksPerSec">0</span></div>
+      <div>Prestige Levels: <span id="prestigeLevel">0</span></div>
+      <div>Prestige Multiplier: <span id="prestigeMult">1</span>x</div>
+    </div>
+
+    <button id="truck-btn">
+      <span id="truck-emoji">🚚</span>
+      <div style="position:absolute;bottom:15px;width:100%;font-size:1.2em;text-shadow:0 2px 6px #222;">Click Me!</div>
+    </button>
+
+    <div class="powerups">
+      <div class="shop-title">Powerups</div>
+      <ul class="shop-list" id="powerup-list"></ul>
+    </div>
+    <div class="autoclickers">
+      <div class="shop-title">Auto-Clickers</div>
+      <ul class="shop-list" id="autoclicker-list"></ul>
+    </div>
+    <div class="boosts">
+      <div class="shop-title">Boosts</div>
+      <ul class="shop-list" id="boost-list"></ul>
+    </div>
+    <div class="prestige">
+      <div class="shop-title">Prestige</div>
+      <button id="prestige-btn" disabled>Prestige (reset for bonus)</button>
+      <div class="prestige-info" id="prestige-info"></div>
+      <div id="sparkle-holder"></div>
+    </div>
+    <div class="footer">
+      Made by Copilot for Drigintime | v1.0 | Save is automatic<br>
+      <span id="save-status"></span>
+    </div>
+  </div>
+  <script>
+    // Game state
+    let trucks = 0;
+    let trucksPerClick = 1;
+    let trucksPerSec = 0;
+    let prestigeLevel = 0;
+    let prestigeMult = 1;
+
+    // Powerups: name, base cost, trucksPerClick bonus, scaling, description
+    const powerups = [
+      { name: "Bigger Wheels", baseCost: 50, bonus: 2, scaling: 1.2, desc: "Increase trucks/click by 2." },
+      { name: "Turbo Engine", baseCost: 300, bonus: 10, scaling: 1.5, desc: "Increase trucks/click by 10." },
+      { name: "Aerodynamic Cab", baseCost: 1500, bonus: 50, scaling: 1.8, desc: "Increase trucks/click by 50." },
+      { name: "Golden Bumper", baseCost: 10000, bonus: 400, scaling: 2.2, desc: "Increase trucks/click by 400." },
+    ];
+    let powerupLevels = [0,0,0,0];
+
+    // Autoclickers: name, base cost, trucks/sec bonus, scaling, description
+    const autoclickers = [
+      { name: "Truck Drone", baseCost: 100, bonus: 1, scaling: 1.15, desc: "Adds 1 truck/sec." },
+      { name: "Convoy Manager", baseCost: 750, bonus: 6, scaling: 1.3, desc: "Adds 6 trucks/sec." },
+      { name: "Logistics AI", baseCost: 4000, bonus: 30, scaling: 1.6, desc: "Adds 30 trucks/sec." },
+      { name: "Hyperloop Rail", baseCost: 35000, bonus: 200, scaling: 2.1, desc: "Adds 200 trucks/sec." },
+    ];
+    let autoclickerLevels = [0,0,0,0];
+
+    // Boosts: name, cost, duration(sec), effect, description
+    const boosts = [
+      { name: "Nitro Boost", cost: 500, duration: 20, effect: { trucksPerClickMult: 2 }, desc: "2x trucks/click for 20s." },
+      { name: "Fleet Surge", cost: 2500, duration: 15, effect: { trucksPerSecMult: 3 }, desc: "3x trucks/sec for 15s." },
+      { name: "Mega Delivery", cost: 10000, duration: 10, effect: { trucksPerClickMult: 5, trucksPerSecMult: 5 }, desc: "5x trucks/click & trucks/sec for 10s." }
+    ];
+    let boostActive = [false, false, false];
+    let boostTimers = [0,0,0];
+    let boostMultipliers = { trucksPerClickMult: 1, trucksPerSecMult: 1 };
+
+    // Save/load
+    function saveGame() {
+      const gameState = {
+        trucks,
+        trucksPerClick,
+        trucksPerSec,
+        prestigeLevel,
+        prestigeMult,
+        powerupLevels,
+        autoclickerLevels
+      };
+      localStorage.setItem("truckClickerSave", JSON.stringify(gameState));
+      document.getElementById("save-status").textContent = "Game saved.";
+      setTimeout(()=>document.getElementById("save-status").textContent="", 1500);
+    }
+    function loadGame() {
+      let save = localStorage.getItem("truckClickerSave");
+      if(save) {
+        let game = JSON.parse(save);
+        trucks = game.trucks || 0;
+        trucksPerClick = game.trucksPerClick || 1;
+        trucksPerSec = game.trucksPerSec || 0;
+        prestigeLevel = game.prestigeLevel || 0;
+        prestigeMult = game.prestigeMult || 1;
+        powerupLevels = game.powerupLevels || [0,0,0,0];
+        autoclickerLevels = game.autoclickerLevels || [0,0,0,0];
+      }
+    }
+
+    // Animate truck count
+    function truckCountAnim() {
+      let t = document.getElementById("trucks");
+      t.classList.add("truck-count-anim");
+      setTimeout(()=>t.classList.remove("truck-count-anim"), 340);
+    }
+
+    // Render
+    function render() {
+      document.getElementById("trucks").textContent = Math.floor(trucks);
+      document.getElementById("trucksPerClick").textContent = Math.floor(trucksPerClick * boostMultipliers.trucksPerClickMult * prestigeMult);
+      document.getElementById("trucksPerSec").textContent = Math.floor(trucksPerSec * boostMultipliers.trucksPerSecMult * prestigeMult);
+      document.getElementById("prestigeLevel").textContent = prestigeLevel;
+      document.getElementById("prestigeMult").textContent = prestigeMult;
+
+      // Powerups shop
+      let puList = document.getElementById("powerup-list");
+      puList.innerHTML = "";
+      powerups.forEach((pu,i)=>{
+        let cost = Math.floor(pu.baseCost * Math.pow(pu.scaling, powerupLevels[i]));
+        let li = document.createElement("li");
+        li.innerHTML = `<span><strong>${pu.name}</strong> [lvl ${powerupLevels[i]}] - ${pu.desc} <br>Cost: ${cost} trucks</span>
+        <button ${trucks<cost?"disabled":""} onclick="buyPowerup(${i})">Buy</button>`;
+        puList.appendChild(li);
+      });
+
+      // Autoclicker shop
+      let acList = document.getElementById("autoclicker-list");
+      acList.innerHTML = "";
+      autoclickers.forEach((ac,i)=>{
+        let cost = Math.floor(ac.baseCost * Math.pow(ac.scaling, autoclickerLevels[i]));
+        let li = document.createElement("li");
+        li.innerHTML = `<span><strong>${ac.name}</strong> [lvl ${autoclickerLevels[i]}] - ${ac.desc} <br>Cost: ${cost} trucks</span>
+        <button ${trucks<cost?"disabled":""} onclick="buyAutoclicker(${i})">Buy</button>`;
+        acList.appendChild(li);
+      });
+
+      // Boosts shop
+      let boostList = document.getElementById("boost-list");
+      boostList.innerHTML = "";
+      boosts.forEach((b,i)=>{
+        let li = document.createElement("li");
+        li.innerHTML = `<span><strong>${b.name}</strong> - ${b.desc} <br>Cost: ${b.cost} trucks</span>
+        <button ${boostActive[i]||trucks<b.cost?"disabled":""} onclick="activateBoost(${i})">${boostActive[i]?"Active":"Buy"}</button>`;
+        boostList.appendChild(li);
+      });
+
+      // Prestige
+      let needForPrestige = prestigeReq();
+      document.getElementById("prestige-btn").disabled = trucks < needForPrestige;
+      document.getElementById("prestige-info").textContent = `Reset for +${prestigeLevel+2}x Trucks gain. Requires ${needForPrestige} trucks.`;
+
+      // Sparkle effect for prestige
+      let sparkleHolder = document.getElementById("sparkle-holder");
+      sparkleHolder.innerHTML = "";
+      if(trucks >= needForPrestige) {
+        for(let i=0;i<8;i++) {
+          let s = document.createElement("div");
+          s.className = "sparkle";
+          s.style.left = (50 + Math.cos(i/8*2*Math.PI)*70) + "px";
+          s.style.top = (10 + Math.sin(i/8*2*Math.PI)*24) + "px";
+          s.innerHTML = "✨";
+          sparkleHolder.appendChild(s);
+        }
+      }
+
+      saveGame();
+    }
+
+    // Shop logic
+    window.buyPowerup = function(idx) {
+      let pu = powerups[idx];
+      let cost = Math.floor(pu.baseCost * Math.pow(pu.scaling, powerupLevels[idx]));
+      if(trucks>=cost) {
+        trucks -= cost;
+        powerupLevels[idx]++;
+        trucksPerClick += pu.bonus;
+        render();
+      }
+    }
+    window.buyAutoclicker = function(idx) {
+      let ac = autoclickers[idx];
+      let cost = Math.floor(ac.baseCost * Math.pow(ac.scaling, autoclickerLevels[idx]));
+      if(trucks>=cost) {
+        trucks -= cost;
+        autoclickerLevels[idx]++;
+        trucksPerSec += ac.bonus;
+        render();
+      }
+    }
+    window.activateBoost = function(idx) {
+      let b = boosts[idx];
+      if(trucks>=b.cost && !boostActive[idx]) {
+        trucks -= b.cost;
+        boostActive[idx] = true;
+        boostTimers[idx] = b.duration;
+        // Apply effect
+        if(b.effect.trucksPerClickMult) boostMultipliers.trucksPerClickMult *= b.effect.trucksPerClickMult;
+        if(b.effect.trucksPerSecMult) boostMultipliers.trucksPerSecMult *= b.effect.trucksPerSecMult;
+        render();
+      }
+    }
+
+    // Prestige logic
+    function prestigeReq() {
+      // Exponential requirement
+      return 50000 * Math.pow(2.5, prestigeLevel);
+    }
+    document.getElementById("prestige-btn").onclick = function() {
+      let need = prestigeReq();
+      if(trucks>=need) {
+        prestigeLevel++;
+        prestigeMult = prestigeLevel+1;
+        // Reset progress except prestige
+        trucks = 0;
+        trucksPerClick = 1;
+        trucksPerSec = 0;
+        powerupLevels = [0,0,0,0];
+        autoclickerLevels = [0,0,0,0];
+        boostActive = [false,false,false];
+        boostTimers = [0,0,0];
+        boostMultipliers = {trucksPerClickMult:1, trucksPerSecMult:1};
+        render();
+      }
+    };
+
+    // Main click
+    document.getElementById("truck-btn").onclick = function() {
+      let amount = trucksPerClick * boostMultipliers.trucksPerClickMult * prestigeMult;
+      trucks += amount;
+      truckCountAnim();
+      let btn = document.getElementById("truck-btn");
+      btn.classList.add("truck-anim");
+      setTimeout(()=>btn.classList.remove("truck-anim"), 200);
+      render();
+    };
+
+    // Main loop
+    setInterval(()=>{
+      // Add autoclick trucks/sec
+      let amt = trucksPerSec * boostMultipliers.trucksPerSecMult * prestigeMult;
+      trucks += amt/10;
+      // Handle boosts
+      boosts.forEach((b,i)=>{
+        if(boostActive[i]) {
+          boostTimers[i] -= 0.1;
+          if(boostTimers[i]<=0) {
+            boostActive[i] = false;
+            // Remove effect
+            if(b.effect.trucksPerClickMult) boostMultipliers.trucksPerClickMult /= b.effect.trucksPerClickMult;
+            if(b.effect.trucksPerSecMult) boostMultipliers.trucksPerSecMult /= b.effect.trucksPerSecMult;
+          }
+        }
+      });
+      render();
+    }, 100);
+
+    // Load & render on start
+    loadGame();
+    render();
+
+    // Autosave every 10 seconds
+    setInterval(saveGame, 10000);
+
+    // Keyboard shortcut for clicking (only once per keypress)
+    let spacePressed = false;
+    document.addEventListener('keydown', function(e){
+      if(e.code === "Space" && !spacePressed) {
+        spacePressed = true;
+        document.getElementById("truck-btn").click();
+      }
+    });
+    document.addEventListener('keyup', function(e){
+      if(e.code === "Space") {
+        spacePressed = false;
+      }
+    });
+  </script>
+</body>
+</html>
